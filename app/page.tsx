@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Projetos from "./components/Projetos";
 import BibliotecaCodigos from "./components/BibliotecaCodigos";
+import Bugs from "./components/Bugs";
 import Dashboard from "./components/Dashboard";
 import {
   FlaskConical,
@@ -102,6 +103,8 @@ export default function Home() {
           <Projetos />
         ) : activeModule === "Biblioteca de códigos" ? (
           <BibliotecaCodigos />
+        ) : activeModule === "Bugs e soluções" ? (
+          <Bugs />
         ) : (
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
 

@@ -6,6 +6,7 @@ import { FolderCode, CodeXml, Workflow, Bug } from "lucide-react";
 type Resumo = {
   projetos: number;
   codigos: number;
+  bugs_resolvidos: number;
   recentes: {
     id: string;
     nome: string;
@@ -37,7 +38,7 @@ export default function Dashboard({
     { titulo: "Projetos", valor: resumo?.projetos ?? "—", icon: FolderCode },
     { titulo: "Códigos reutilizáveis", valor: resumo?.codigos ?? "—", icon: CodeXml },
     { titulo: "Automações", valor: "—", icon: Workflow },
-    { titulo: "Bugs resolvidos", valor: "—", icon: Bug },
+    { titulo: "Bugs resolvidos", valor: resumo?.bugs_resolvidos ?? "—", icon: Bug },
   ];
 
   return (

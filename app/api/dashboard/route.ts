@@ -9,7 +9,9 @@ export async function GET() {
       sql`
         SELECT
           (SELECT COUNT(*) FROM projetos) AS projetos,
-          (SELECT COUNT(*) FROM codigos) AS codigos
+          (SELECT COUNT(*) FROM codigos) AS codigos,
+          (SELECT COUNT(*) FROM bugs
+            WHERE status = 'resolvido') AS bugs_resolvidos
       `,
       sql`
         SELECT id, nome, status
@@ -22,6 +24,7 @@ export async function GET() {
     return NextResponse.json({
       projetos: Number(contagens[0].projetos),
       codigos: Number(contagens[0].codigos),
+      bugs_resolvidos: Number(contagens[0].bugs_resolvidos),
       recentes
     });
 
