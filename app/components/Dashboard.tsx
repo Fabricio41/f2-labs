@@ -7,6 +7,7 @@ type Resumo = {
   projetos: number;
   codigos: number;
   bugs_resolvidos: number;
+  automacoes: number;
   recentes: {
     id: string;
     nome: string;
@@ -37,7 +38,7 @@ export default function Dashboard({
   const indicadores = [
     { titulo: "Projetos", valor: resumo?.projetos ?? "—", icon: FolderCode },
     { titulo: "Códigos reutilizáveis", valor: resumo?.codigos ?? "—", icon: CodeXml },
-    { titulo: "Automações", valor: "—", icon: Workflow },
+    { titulo: "Automações", valor: resumo?.automacoes ?? "—", icon: Workflow },
     { titulo: "Bugs resolvidos", valor: resumo?.bugs_resolvidos ?? "—", icon: Bug },
   ];
 

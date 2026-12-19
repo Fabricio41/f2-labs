@@ -11,7 +11,8 @@ export async function GET() {
           (SELECT COUNT(*) FROM projetos) AS projetos,
           (SELECT COUNT(*) FROM codigos) AS codigos,
           (SELECT COUNT(*) FROM bugs
-            WHERE status = 'resolvido') AS bugs_resolvidos
+            WHERE status = 'resolvido') AS bugs_resolvidos,
+          (SELECT COUNT(*) FROM automacoes) AS automacoes
       `,
       sql`
         SELECT id, nome, status
@@ -25,6 +26,7 @@ export async function GET() {
       projetos: Number(contagens[0].projetos),
       codigos: Number(contagens[0].codigos),
       bugs_resolvidos: Number(contagens[0].bugs_resolvidos),
+      automacoes: Number(contagens[0].automacoes),
       recentes
     });
 
