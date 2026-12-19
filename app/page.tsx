@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Projetos from "./components/Projetos";
+import Dashboard from "./components/Dashboard";
 import {
   FlaskConical,
   LayoutDashboard,
@@ -29,12 +31,6 @@ const modules = [
   { name: "Configurações", icon: Settings },
 ];
 
-const metrics = [
-  { title: "Projetos", value: 0, icon: FolderCode },
-  { title: "Códigos reutilizáveis", value: 0, icon: CodeXml },
-  { title: "Automações", value: 0, icon: Workflow },
-  { title: "Bugs resolvidos", value: 0, icon: Bug },
-];
 
 export default function Home() {
   const [activeModule, setActiveModule] = useState("Dashboard");
@@ -100,58 +96,9 @@ export default function Home() {
         </header>
 
         {activeModule === "Dashboard" ? (
-          <>
-            {/* Indicadores */}
-            <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-              {metrics.map(({ title, value, icon: Icon }) => (
-                <article
-                  key={title}
-                  className="rounded-2xl border border-slate-800 bg-slate-900 p-5"
-                >
-                  <Icon size={25} className="mb-4 text-cyan-400" />
-
-                  <p className="text-sm text-slate-400">
-                    {title}
-                  </p>
-
-                  <strong className="mt-2 block text-3xl">
-                    {value}
-                  </strong>
-                </article>
-              ))}
-
-            </section>
-
-            {/* Projetos recentes */}
-            <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
-
-              <h3 className="mb-5 text-xl font-semibold">
-                Projetos recentes
-              </h3>
-
-              <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-700 py-12 text-center">
-
-                <FolderCode
-                  size={40}
-                  className="mb-4 text-slate-500"
-                />
-
-                <p className="text-slate-400">
-                  Nenhum projeto cadastrado.
-                </p>
-
-                <button
-                  onClick={() => setActiveModule("Projetos")}
-                  className="mt-5 rounded-lg bg-cyan-400 px-5 py-2 font-medium text-slate-950 hover:bg-cyan-300"
-                >
-                  Acessar projetos
-                </button>
-
-              </div>
-
-            </section>
-          </>
+          <Dashboard onOpenProjects={() => setActiveModule("Projetos")} />
+        ) : activeModule === "Projetos" ? (
+          <Projetos />
         ) : (
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
 
