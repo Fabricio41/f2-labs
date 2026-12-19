@@ -2,28 +2,28 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { FolderCode, Plus, Trash2 } from "lucide-react";
+import { FolderCode, Plus, Pencil, Trash2 } from "lucide-react";
 
 type Projeto = {
   id: string;
   nome: string;
   descricao: string | null;
   tecnologias: string | null;
+  repositorio: string | null;
   status: string;
 };
 
 export default function Projetos() {
   const [projetos, setProjetos] = useState<Projeto[]>([]);
+  const [editando, setEditando] = useState<Projeto | null>(null);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
 
   useEffect(() => {
-    fetch("/api/projetos")
+    fetch("/api/projetos", { cache: "no-store" })
       .then(async resposta => {
-        if (!resposta.ok) {
-          throw new Error("Falha ao carregar projetos");
-        }
+        if (!resposta.ok) throw new Error();
         return resposta.json();
       })
       .then(setProjetos)
@@ -31,7 +31,7 @@ export default function Projetos() {
       .finally(() => setCarregando(false));
   }, []);
 
-  async function cadastrar(evento: FormEvent<HTMLFormElement>) {
+  async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
 
     const formulario = evento.currentTarget;
@@ -41,8 +41,12 @@ export default function Projetos() {
     setErro("");
 
     try {
-      const resposta = await fetch("/api/projetos", {
-        method: "POST",
+      const url = editando
+        ? `/api/projetos/${editando.id}`
+        : "/api/projetos";
+
+      const resposta = await fetch(url, {
+        method: editando ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(dados),
       });
@@ -53,11 +57,20 @@ export default function Projetos() {
         throw new Error(resultado.error);
       }
 
-      setProjetos(anteriores => [resultado, ...anteriores]);
-      formulario.reset();
+      if (editando) {
+        setProjetos(anteriores =>
+          anteriores.map(projeto =>
+            projeto.id === editando.id ? resultado : projeto
+          )
+        );
+        setEditando(null);
+      } else {
+        setProjetos(anteriores => [resultado, ...anteriores]);
+        formulario.reset();
+      }
 
     } catch (error) {
-      setErro(error instanceof Error ? error.message : "Falha no cadastro");
+      setErro(error instanceof Error ? error.message : "Falha ao salvar");
     } finally {
       setOcupado(false);
     }
@@ -75,18 +88,27 @@ export default function Projetos() {
       });
 
       if (!resposta.ok) {
-        throw new Error("Não foi possível excluir o projeto");
+        throw new Error("Erro ao excluir projeto");
       }
 
       setProjetos(anteriores =>
         anteriores.filter(projeto => projeto.id !== id)
       );
 
+      if (editando?.id === id) setEditando(null);
+
     } catch (error) {
       setErro(error instanceof Error ? error.message : "Falha na exclusão");
     } finally {
       setOcupado(false);
     }
+  }
+
+  function iniciarEdicao(projeto: Projeto) {
+    setEditando(projeto);
+    setErro("");
+    document.getElementById("form-projeto")
+      ?.scrollIntoView({ behavior: "smooth" });
   }
 
   const campo =
@@ -102,37 +124,45 @@ export default function Projetos() {
       )}
 
       <form
-        onSubmit={cadastrar}
+        id="form-projeto"
+        key={editando?.id ?? "novo"}
+        onSubmit={salvar}
         className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6"
       >
         <h2 className="flex items-center gap-2 text-xl font-bold">
-          <Plus className="text-cyan-400" />
-          Novo projeto
+          {editando ? <Pencil /> : <Plus />}
+          {editando ? "Editar projeto" : "Novo projeto"}
         </h2>
 
         <label className="block">
           Nome do projeto
-          <input name="nome" required maxLength={150} className={campo} />
+          <input name="nome" required maxLength={150}
+            defaultValue={editando?.nome ?? ""} className={campo} />
         </label>
 
         <label className="block">
           Descrição
-          <textarea name="descricao" className={campo} />
+          <textarea name="descricao"
+            defaultValue={editando?.descricao ?? ""} className={campo} />
         </label>
 
         <label className="block">
           Tecnologias
-          <input name="tecnologias" className={campo} />
+          <input name="tecnologias"
+            defaultValue={editando?.tecnologias ?? ""} className={campo} />
         </label>
 
         <label className="block">
           Repositório GitHub
-          <input name="repositorio" className={campo} />
+          <input name="repositorio"
+            defaultValue={editando?.repositorio ?? ""} className={campo} />
         </label>
 
         <label className="block">
           Status
-          <select name="status" className={campo}>
+          <select name="status"
+            defaultValue={editando?.status ?? "planejamento"}
+            className={campo}>
             <option value="planejamento">Planejamento</option>
             <option value="desenvolvimento">Desenvolvimento</option>
             <option value="teste">Em teste</option>
@@ -140,12 +170,25 @@ export default function Projetos() {
           </select>
         </label>
 
-        <button
-          disabled={ocupado || carregando}
-          className="rounded-lg bg-cyan-400 px-6 py-3 font-bold text-slate-950 disabled:opacity-50"
-        >
-          {ocupado ? "Aguarde..." : "Cadastrar projeto"}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button
+            disabled={ocupado || carregando}
+            className="rounded-lg bg-cyan-400 px-6 py-3 font-bold text-slate-950 disabled:opacity-50"
+          >
+            {ocupado ? "Aguarde..." :
+              editando ? "Salvar alterações" : "Cadastrar projeto"}
+          </button>
+
+          {editando && (
+            <button
+              type="button"
+              disabled={ocupado}
+              onClick={() => setEditando(null)}
+              className="rounded-lg bg-slate-700 px-6 py-3">
+              Cancelar
+            </button>
+          )}
+        </div>
       </form>
 
       <h2 className="text-xl font-bold">
@@ -173,7 +216,15 @@ export default function Projetos() {
           </div>
 
           <button
-            type="button"
+            disabled={ocupado}
+            onClick={() => iniciarEdicao(projeto)}
+            aria-label={`Editar ${projeto.nome}`}
+            className="p-2 text-cyan-400 disabled:opacity-50"
+          >
+            <Pencil size={20} />
+          </button>
+
+          <button
             disabled={ocupado}
             onClick={() => excluir(projeto.id)}
             aria-label={`Excluir ${projeto.nome}`}
