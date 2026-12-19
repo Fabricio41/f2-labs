@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import { FolderCode, CodeXml, Workflow, Bug } from "lucide-react";
 
-type Projeto = {
-  id: string;
-  nome: string;
-  status: string;
+type Resumo = {
+  projetos: number;
+  codigos: number;
+  recentes: {
+    id: string;
+    nome: string;
+    status: string;
+  }[];
 };
 
 export default function Dashboard({
@@ -14,28 +18,24 @@ export default function Dashboard({
 }: {
   onOpenProjects: () => void;
 }) {
-  const [projetos, setProjetos] = useState<Projeto[]>([]);
+  const [resumo, setResumo] = useState<Resumo | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
 
   useEffect(() => {
-    fetch("/api/projetos", { cache: "no-store" })
+    fetch("/api/dashboard", { cache: "no-store" })
       .then(async resposta => {
         if (!resposta.ok) throw new Error();
         return resposta.json();
       })
-      .then(setProjetos)
+      .then(setResumo)
       .catch(() => setErro(true))
       .finally(() => setCarregando(false));
   }, []);
 
   const indicadores = [
-    {
-      titulo: "Projetos",
-      valor: erro || carregando ? "—" : projetos.length,
-      icon: FolderCode,
-    },
-    { titulo: "Códigos reutilizáveis", valor: "—", icon: CodeXml },
+    { titulo: "Projetos", valor: resumo?.projetos ?? "—", icon: FolderCode },
+    { titulo: "Códigos reutilizáveis", valor: resumo?.codigos ?? "—", icon: CodeXml },
     { titulo: "Automações", valor: "—", icon: Workflow },
     { titulo: "Bugs resolvidos", valor: "—", icon: Bug },
   ];
@@ -44,6 +44,7 @@ export default function Dashboard({
     <div className="space-y-8">
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
         {indicadores.map(({ titulo, valor, icon: Icon }) => (
           <article
             key={titulo}
@@ -54,11 +55,13 @@ export default function Dashboard({
             <strong className="mt-2 block text-3xl">{valor}</strong>
           </article>
         ))}
+
       </section>
 
       <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+
           <h3 className="text-xl font-semibold">Projetos recentes</h3>
 
           <button
@@ -67,18 +70,24 @@ export default function Dashboard({
           >
             Acessar projetos
           </button>
+
         </div>
 
-        {carregando && <p>Carregando projetos...</p>}
+        {carregando && <p>Carregando indicadores...</p>}
 
-        {erro && <p className="text-red-400">Erro ao consultar projetos.</p>}
+        {erro && (
+          <p className="text-red-400">
+            Erro ao carregar dashboard.
+          </p>
+        )}
 
-        {!carregando && !erro && projetos.length === 0 && (
-          <p className="text-slate-400">Nenhum projeto cadastrado.</p>
+        {resumo?.recentes.length === 0 && (
+          <p>Nenhum projeto cadastrado.</p>
         )}
 
         <div className="space-y-3">
-          {projetos.slice(0, 5).map(projeto => (
+
+          {resumo?.recentes.map(projeto => (
             <div
               key={projeto.id}
               className="flex items-center gap-4 rounded-xl border border-slate-800 p-4"
@@ -91,6 +100,7 @@ export default function Dashboard({
               </div>
             </div>
           ))}
+
         </div>
       </section>
     </div>
