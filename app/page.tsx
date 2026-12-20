@@ -5,6 +5,7 @@ import Projetos from "./components/Projetos";
 import BibliotecaCodigos from "./components/BibliotecaCodigos";
 import Bugs from "./components/Bugs";
 import Automacoes from "./components/Automacoes";
+import RecursosIA from "./components/RecursosIA";
 import Dashboard from "./components/Dashboard";
 import {
   FlaskConical,
@@ -108,6 +109,8 @@ export default function Home() {
           <Bugs />
         ) : activeModule === "Automações" ? (
           <Automacoes />
+        ) : activeModule === "Inteligência artificial" ? (
+          <RecursosIA />
         ) : (
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
 
